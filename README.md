@@ -16,7 +16,7 @@
   <img alt="Web" src="https://img.shields.io/badge/Web%20(HTML5)-E34F26?style=flat-square&logo=html5&logoColor=white">
   <img alt="iOS" src="https://img.shields.io/badge/iOS-000000?style=flat-square&logo=apple&logoColor=white"></p>
 
-[**Client**](TinhLinhKhoiNguyen-Client/) · [**Server**](TinhLinhKhoiNguyen-Server/) · [**Quick start**](#-quick-start) · [**Architecture**](#-architecture)
+[**Client**](TinhLinhKhoiNguyen-Client/) · [**Server**](TinhLinhKhoiNguyen-Server/) · [**Quick start**](#-quick-start) · [**Windows local setup**](#-local-test-on-windows) · [**Architecture**](#-architecture)
 
 </div>
 
@@ -90,6 +90,56 @@ On connect, the server sends the client the **asset decryption keys**, the **Dat
 **server list**. The client then downloads any data or resource packs it is missing over HTTP.
 
 ## 🚀 Quick start
+
+### 🪟 Local test on Windows
+
+This starts the database, game data web server, game server, and desktop client on one PC.
+
+**Requirements:** Git, JDK 20, MySQL/MariaDB (XAMPP is fine), and Python 3. The first client/server launch downloads build dependencies, so it needs internet access.
+
+1. Start MySQL in XAMPP, then open `http://localhost/phpmyadmin`. In the **SQL** tab, create the two databases:
+
+   ```sql
+   CREATE DATABASE tlnt_data CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE tlnt_server CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+2. In phpMyAdmin, select `tlnt_data` → **Import** → choose `TinhLinhKhoiNguyen-Server/database/tlnt_data.sql` → **Go**. Repeat for `tlnt_server` with `tlnt_server_schema.sql`. The account schema is empty by design. Then select `tlnt_data` → **SQL** and enable the local server row:
+
+   ```sql
+   UPDATE server_list
+   SET name = 'Local TLKN', host = '127.0.0.1', port = 7502, enabled = 1
+   WHERE id = 1;
+   ```
+
+3. Open PowerShell in the repository folder and serve `DataGame` (leave this window open):
+
+   ```powershell
+   cd .\TinhLinhKhoiNguyen-Server
+   py -m http.server 8080 --bind 127.0.0.1
+   ```
+
+4. In a second PowerShell window, configure and start the game server:
+
+   ```powershell
+   cd .\TinhLinhKhoiNguyen-Server\TLKN-Server
+   Copy-Item server.properties.example server.properties
+   notepad server.properties
+   .\start.bat
+   ```
+
+   The example config already points to local MySQL on port `3306` with user `root` and no password, and to the local `DataGame` web server. If your MySQL credentials or port differ, update `db.user`, `db.password`, `db.url`, and `db.player.url` in `server.properties`.
+
+5. In a third PowerShell window, launch the desktop client:
+
+   ```powershell
+   cd .\TinhLinhKhoiNguyen-Client
+   .\gradlew.bat desktop:run
+   ```
+
+   Log in to the enabled local server. The database contains **no default account**: choose **Đăng ký**, enter a username (4–20 letters, digits, or `_`), password (6–32 characters), valid email, and the on-screen CAPTCHA. On first login, create a character name (5–16 letters/numbers; spaces and Vietnamese letters are supported).
+
+For a Linux/macOS setup, production configuration, or troubleshooting, see the [Server README](TinhLinhKhoiNguyen-Server/README.md) and [Client README](TinhLinhKhoiNguyen-Client/README.md).
 
 <details open>
 <summary><b>1. Server</b> (JDK 17+, MySQL/MariaDB)</summary>
